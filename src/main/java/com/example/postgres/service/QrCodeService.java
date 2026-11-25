@@ -3,8 +3,8 @@ package com.example.postgres.service;
 import com.example.postgres.dto.QrCodeResponseDto;
 import com.example.postgres.entity.Member;
 import com.example.postgres.entity.QrCode;
-import com.example.postgres.exception.QrCodeAlreadyUsedException;
-import com.example.postgres.exception.QrCodeNotFoundException;
+import com.example.postgres.controller.exception.QrCodeAlreadyUsedException;
+import com.example.postgres.controller.exception.QrCodeNotFoundException;
 import com.example.postgres.repository.MemberRepository;
 import com.example.postgres.repository.QrCodeRepository;
 import jakarta.transaction.Transactional;
@@ -21,9 +21,10 @@ public class QrCodeService {
         this.qrCodeRepository = qrCodeRepository;
         this.memberRepository = memberRepository;
     }
+
      public QrCode findByUuid(UUID uuid){
         QrCode qrCode = qrCodeRepository.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Qr Code не найден"));
+                .orElseThrow(() -> new QrCodeNotFoundException("Qr Code не найден"));
          return qrCode;
      }
 
@@ -35,14 +36,26 @@ public class QrCodeService {
             throw new QrCodeAlreadyUsedException("Qr-код не активен");
         }return qrCode;
      }
+
      public void deactivateQrCode(QrCode qrCode){
         qrCode.setActive(false);
         qrCodeRepository.save(qrCode);
      }
-     public QrCode createQrCode(Member member){
-         QrCode qrCode = new QrCode(member);
-         return qrCodeRepository.save(qrCode);
+
+     public QrCodeResponseDto createQrCode(Long memberId){
+         Member member = memberRepository.findById(memberId)
+                 .orElseThrow(() -> new RuntimeException("Участник не найден"));
+         QrCode newQrCode = new QrCode(member);
+         QrCode savedQrCode = qrCodeRepository.save(newQrCode);
+         QrCodeResponseDto responseDto = new QrCodeResponseDto(
+                 member.getFirstName(),
+                 member.getLastName(),
+                 member.getMiddleName(),
+                 savedQrCode.getUuid()
+         );
+         return responseDto;
      }
+
      @Transactional
       public QrCodeResponseDto replaceQrCode(UUID uuid){
         QrCode qrCode = validateQrCode(uuid);
@@ -50,15 +63,25 @@ public class QrCodeService {
 
         deactivateQrCode(qrCode);
 
-        QrCode newActiveQrCode = createQrCode(member);
+        QrCode newActiveQrCode = new QrCode(member);
+        QrCode savedQrCode = qrCodeRepository.save(newActiveQrCode);
 
          QrCodeResponseDto responseDto = new QrCodeResponseDto(
                  member.getFirstName(),
                  member.getLastName(),
                  member.getMiddleName(),
-                 newActiveQrCode.getUuid()
+                 savedQrCode.getUuid()
          );
         return responseDto;
       }
 
+      public void deleteQrCode(Long id){
+        QrCode qrCode = qrCodeRepository.findById(id)
+                .orElseThrow(() -> new QrCodeNotFoundException("Qr-код не найден"));
+        if(!qrCode.isActive()) {
+            qrCodeRepository.delete(qrCode);
+        }else {
+            throw new QrCodeAlreadyUsedException("Qr-код активный");
+        }
+      }
 }

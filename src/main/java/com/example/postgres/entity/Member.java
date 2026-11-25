@@ -25,6 +25,9 @@ public class Member {
     protected Member() {
     }
 
+    @OneToMany(mappedBy = "member")
+    private List<QrCode> qrCodes = new ArrayList<>();
+
     public Member(String firstName, String lastName, String middleName) {
         this.firstName = firstName;
         this.lastName = lastName;
@@ -52,8 +55,6 @@ public class Member {
         this.middleName = middleName;
     }
 
-    @OneToMany(mappedBy = "member")
-    private List<QrCode> qrCodes = new ArrayList<>();
 
     public void addQrCode(QrCode qrCode){
         qrCodes.add(qrCode);

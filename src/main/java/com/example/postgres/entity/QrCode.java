@@ -1,5 +1,6 @@
 package com.example.postgres.entity;
 
+import com.example.postgres.dto.MemberResponseDto;
 import jakarta.persistence.*;
 
 import java.util.UUID;
@@ -7,27 +8,29 @@ import java.util.UUID;
 @Entity
 @Table(name = "qr_codes")
 public class QrCode {
-    @ManyToOne
-    @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne
+    @JoinColumn(name = "member_id", nullable = false)
+    private Member member;
+
+
     @Column(name = "qr_code", unique = true, nullable = false)
-    private UUID uuid;
+    private UUID qr_code;
 
     @Column(name = "active", nullable = false)
     private boolean active;
 
-    protected QrCode(){
+    protected QrCode(MemberResponseDto member){
     }
 
     public QrCode(Member member) {
         this.member = member;
         this.active = true;
-        this.uuid = UUID.randomUUID();
+        this.qr_code = UUID.randomUUID();
     }
 
     public boolean isActive() {
@@ -43,7 +46,7 @@ public class QrCode {
     }
 
     public UUID getUuid() {
-        return uuid;
+        return qr_code;
     }
 
     public Long getId() {

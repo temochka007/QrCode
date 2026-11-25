@@ -1,4 +1,4 @@
-package com.example.postgres.exception;
+package com.example.postgres.controller.exception;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;

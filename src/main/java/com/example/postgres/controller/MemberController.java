@@ -1,13 +1,15 @@
 package com.example.postgres.controller;
 
-import com.example.postgres.entity.Member;
+import com.example.postgres.dto.MemberRequestDto;
+import com.example.postgres.dto.MemberResponseDto;
 import com.example.postgres.service.MemberService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/members")
+@RequestMapping("/api/v1/members")
 public class MemberController {
 
     private final MemberService memberService;
@@ -17,19 +19,25 @@ public class MemberController {
     }
 
     @PostMapping
-    public Member createMember(@RequestBody Member member){
-        return memberService.save(member);
+    public MemberResponseDto createMember(@RequestBody MemberRequestDto memberRequestDto){
+        return memberService.save(memberRequestDto);
     }
     @GetMapping("/{id}")
-    public Member getMember(@PathVariable Long id){
+    public MemberResponseDto getMember(@PathVariable Long id){
         return memberService.getById(id);
     }
     @PutMapping("/{id}")
-    public Member putMember(@PathVariable Long id,@RequestBody Member updatedMember){
-        return memberService.update(id, updatedMember);
+    public MemberResponseDto putMember(@PathVariable Long id,@RequestBody MemberRequestDto updatedMemberRequestDto){
+        return memberService.update(id, updatedMemberRequestDto);
     }
     @GetMapping
-    public List<Member> getAllMembers(){
+    public List<MemberResponseDto> getAllMembers(){
         return memberService.getAll();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteMember(@PathVariable Long id){
+        memberService.deleteMember(id);
+        return ResponseEntity.status(204).build();
     }
 }
