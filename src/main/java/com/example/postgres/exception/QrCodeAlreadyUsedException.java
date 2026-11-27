@@ -1,4 +1,4 @@
-package com.example.postgres.controller.exception;
+package com.example.postgres.exception;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

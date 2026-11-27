@@ -3,6 +3,8 @@ package com.example.postgres.service;
 import com.example.postgres.dto.MemberRequestDto;
 import com.example.postgres.dto.MemberResponseDto;
 import com.example.postgres.entity.Member;
+import com.example.postgres.exception.MemberHasQrCodesException;
+import com.example.postgres.exception.MemberNotFoundException;
 import com.example.postgres.repository.MemberRepository;
 import com.example.postgres.repository.QrCodeRepository;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,15 @@ public class MemberService {
         this.qrCodeRepository = qrCodeRepository;
     }
 
+    private MemberResponseDto entityToResponseDto(Member member){
+        return new MemberResponseDto(
+                member.getId(),
+                member.getFirstName(),
+                member.getLastName(),
+                member.getMiddleName()
+        );
+    }
+
 
     public MemberResponseDto save(MemberRequestDto memberRequestDto){
         Member member = new Member(
@@ -30,38 +41,23 @@ public class MemberService {
 
         Member savedMember = memberRepository.save(member);
 
-        return new MemberResponseDto(
-                savedMember.getId(),
-                savedMember.getFirstName(),
-                savedMember.getLastName(),
-                savedMember.getMiddleName()
-        );
+        return entityToResponseDto(savedMember);
     }
 
     public MemberResponseDto getById(Long id){
         Member member = memberRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Участник не найден"));
-        return new MemberResponseDto(
-                member.getId(),
-                member.getFirstName(),
-                member.getLastName(),
-                member.getMiddleName()
-        );
+                .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
+        return entityToResponseDto(member);
     }
     public List<MemberResponseDto> getAll(){
         return memberRepository.findAll()
-                .stream().map(member -> new MemberResponseDto(
-                        member.getId(),
-                        member.getFirstName(),
-                        member.getLastName(),
-                        member.getMiddleName()
-                ))
+                .stream().map(this::entityToResponseDto)
                 .toList();
     }
 
     public MemberResponseDto update (Long id, MemberRequestDto updatedMember){
         Member member =  memberRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Участник не найден"));
+                .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
 
         member.setFirstName(updatedMember.firstName());
         member.setLastName(updatedMember.lastName());
@@ -69,12 +65,7 @@ public class MemberService {
 
         Member savedMember = memberRepository.save(member);
 
-        return new MemberResponseDto(
-                savedMember.getId(),
-                savedMember.getFirstName(),
-                savedMember.getLastName(),
-                savedMember.getMiddleName()
-        );
+        return entityToResponseDto(savedMember);
     }
 
     public boolean existsById(Long id){
@@ -85,9 +76,9 @@ public class MemberService {
 
     public void deleteMember(Long id){
         Member member = memberRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Участник не найден"));
+                .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
         if(qrCodeRepository.existsByMemberId(id)){
-            throw new RuntimeException("Нельзя удалить участника - у него есть Qr - код");
+            throw new MemberHasQrCodesException("Нельзя удалить участника - у него есть Qr - код");
         }
         memberRepository.delete(member);
     }

@@ -53,7 +53,7 @@ public class QrCode {
         return id;
     }
 
-    void setMember(Member member){
+    public void setMember(Member member){
         this.member = member;
     }
 

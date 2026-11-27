@@ -1,6 +1,8 @@
 package com.example.postgres.controller;
 
+import com.example.postgres.dto.QrCodeInfoDto;
 import com.example.postgres.dto.QrCodeResponseDto;
+import com.example.postgres.dto.QrCodeUpdateDto;
 import com.example.postgres.service.QrCodeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,5 +31,21 @@ public class QrCodeController {
     public ResponseEntity<Void> deleteQrCode(@PathVariable Long id){
         qrCodeService.deleteQrCode(id);
         return ResponseEntity.status(204).build();
+    }
+
+    @GetMapping("/{qr}")
+    public QrCodeInfoDto qrCodeGetInfo (@PathVariable UUID uuid){
+        return qrCodeService.getQrCodeByUuid(uuid);
+    }
+
+    @DeleteMapping("/{qr}")
+    public ResponseEntity<Void> deleteQrCodeByUuid (@PathVariable UUID uuid){
+        qrCodeService.deleteQrCodeByUuid(uuid);
+        return ResponseEntity.status(204).build();
+    }
+
+    @PutMapping("/{qr}")
+    public QrCodeInfoDto qrCodeUpdateForMember (@PathVariable UUID uuid, @RequestBody QrCodeUpdateDto qrCodeUpdateDto){
+        return qrCodeService.updateQrCode(uuid, qrCodeUpdateDto);
     }
 }

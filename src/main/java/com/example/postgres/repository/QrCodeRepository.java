@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface QrCodeRepository extends JpaRepository<QrCode, Long> {
     Optional<QrCode> findByUuid(UUID uuid);
     boolean existsByMemberId(Long memberId);
+    boolean existsByMember_IdAndActive(Long memberId, boolean active);
 }

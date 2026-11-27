@@ -1,10 +1,11 @@
 package com.example.postgres.service;
 
+import com.example.postgres.dto.QrCodeInfoDto;
 import com.example.postgres.dto.QrCodeResponseDto;
+import com.example.postgres.dto.QrCodeUpdateDto;
 import com.example.postgres.entity.Member;
 import com.example.postgres.entity.QrCode;
-import com.example.postgres.controller.exception.QrCodeAlreadyUsedException;
-import com.example.postgres.controller.exception.QrCodeNotFoundException;
+import com.example.postgres.exception.*;
 import com.example.postgres.repository.MemberRepository;
 import com.example.postgres.repository.QrCodeRepository;
 import jakarta.transaction.Transactional;
@@ -44,7 +45,10 @@ public class QrCodeService {
 
      public QrCodeResponseDto createQrCode(Long memberId){
          Member member = memberRepository.findById(memberId)
-                 .orElseThrow(() -> new RuntimeException("Участник не найден"));
+                 .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
+         if(qrCodeRepository.existsByMember_IdAndActive(memberId, true)){
+             throw new MemberAlreadyHasActiveQrCodeException("У участника уже есть активный Qr-код");
+         }
          QrCode newQrCode = new QrCode(member);
          QrCode savedQrCode = qrCodeRepository.save(newQrCode);
          QrCodeResponseDto responseDto = new QrCodeResponseDto(
@@ -78,10 +82,46 @@ public class QrCodeService {
       public void deleteQrCode(Long id){
         QrCode qrCode = qrCodeRepository.findById(id)
                 .orElseThrow(() -> new QrCodeNotFoundException("Qr-код не найден"));
-        if(!qrCode.isActive()) {
-            qrCodeRepository.delete(qrCode);
-        }else {
-            throw new QrCodeAlreadyUsedException("Qr-код активный");
+        qrCodeRepository.delete(qrCode);
+
+      }
+
+      public QrCodeInfoDto getQrCodeByUuid (UUID uuid){
+        QrCode qrCode = qrCodeRepository.findByUuid(uuid)
+                .orElseThrow(() -> new QrCodeNotFoundException("Qr - код не найден"));
+        QrCodeInfoDto qrCodeInfoDto = new QrCodeInfoDto(
+                qrCode.getId(),
+                qrCode.getUuid(),
+                qrCode.isActive(),
+                qrCode.getMember().getId()
+        );
+        return qrCodeInfoDto;
+      }
+
+      public void deleteQrCodeByUuid (UUID uuid){
+        QrCode qrCode = qrCodeRepository.findByUuid(uuid)
+                .orElseThrow(() -> new QrCodeNotFoundException("Qr - код не найден"));
+        if(qrCode.isActive()){
+            throw new QrCodeActiveDeletionException("Нельзя удалить активный Qr - код");
         }
+        qrCodeRepository.delete(qrCode);
+      }
+
+      public QrCodeInfoDto updateQrCode (UUID uuid, QrCodeUpdateDto qrCodeUpdateDto){
+        QrCode qrCode = qrCodeRepository.findByUuid(uuid)
+                .orElseThrow(() -> new QrCodeNotFoundException("Qr - код не найден"));
+        if(!qrCode.isActive()){
+            throw new QrCodeAlreadyUsedException("Неактивный Qr - код нельзя обновить");
+        }
+        Member member = memberRepository.findById(qrCodeUpdateDto.memberId())
+                .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
+        qrCode.setMember(member);
+        QrCode savedQrCode = qrCodeRepository.save(qrCode);
+        return new QrCodeInfoDto(
+                savedQrCode.getId(),
+                savedQrCode.getUuid(),
+                savedQrCode.isActive(),
+                savedQrCode.getMember().getId()
+        );
       }
 }
