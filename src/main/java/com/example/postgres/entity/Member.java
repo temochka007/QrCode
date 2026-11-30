@@ -54,6 +54,9 @@ public class Member {
     public void setMiddleName(String middleName) {
         this.middleName = middleName;
     }
+    public List<QrCode> getQrCodes(){
+        return qrCodes;
+    }
 
 
     public void addQrCode(QrCode qrCode){

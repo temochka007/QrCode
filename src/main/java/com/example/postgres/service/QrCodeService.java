@@ -82,12 +82,15 @@ public class QrCodeService {
       public void deleteQrCode(Long id){
         QrCode qrCode = qrCodeRepository.findById(id)
                 .orElseThrow(() -> new QrCodeNotFoundException("Qr-код не найден"));
+          if(qrCode.isActive()){
+              throw new QrCodeActiveDeletionException("Нельзя удалить активный Qr - код");
+          }
         qrCodeRepository.delete(qrCode);
 
       }
 
-      public QrCodeInfoDto getQrCodeByUuid (UUID uuid){
-        QrCode qrCode = qrCodeRepository.findByUuid(uuid)
+      public QrCodeInfoDto getQrCodeByUuid (Long id){
+        QrCode qrCode = qrCodeRepository.findById(id)
                 .orElseThrow(() -> new QrCodeNotFoundException("Qr - код не найден"));
         QrCodeInfoDto qrCodeInfoDto = new QrCodeInfoDto(
                 qrCode.getId(),
@@ -98,14 +101,14 @@ public class QrCodeService {
         return qrCodeInfoDto;
       }
 
-      public void deleteQrCodeByUuid (UUID uuid){
-        QrCode qrCode = qrCodeRepository.findByUuid(uuid)
-                .orElseThrow(() -> new QrCodeNotFoundException("Qr - код не найден"));
-        if(qrCode.isActive()){
-            throw new QrCodeActiveDeletionException("Нельзя удалить активный Qr - код");
-        }
-        qrCodeRepository.delete(qrCode);
-      }
+      //public void deleteQrCodeByUuid (UUID uuid){
+        //QrCode qrCode = qrCodeRepository.findByUuid(uuid)
+                //.orElseThrow(() -> new QrCodeNotFoundException("Qr - код не найден"));
+        //if(qrCode.isActive()){
+           // throw new QrCodeActiveDeletionException("Нельзя удалить активный Qr - код");
+        //}
+        //qrCodeRepository.delete(qrCode);
+      //}
 
       public QrCodeInfoDto updateQrCode (UUID uuid, QrCodeUpdateDto qrCodeUpdateDto){
         QrCode qrCode = qrCodeRepository.findByUuid(uuid)

@@ -7,6 +7,7 @@ import com.example.postgres.exception.MemberHasQrCodesException;
 import com.example.postgres.exception.MemberNotFoundException;
 import com.example.postgres.repository.MemberRepository;
 import com.example.postgres.repository.QrCodeRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -49,6 +50,7 @@ public class MemberService {
                 .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
         return entityToResponseDto(member);
     }
+
     public List<MemberResponseDto> getAll(){
         return memberRepository.findAll()
                 .stream().map(this::entityToResponseDto)
@@ -74,10 +76,11 @@ public class MemberService {
         return exists;
     }
 
+    @Transactional
     public void deleteMember(Long id){
         Member member = memberRepository.findById(id)
                 .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
-        if(qrCodeRepository.existsByMemberId(id)){
+        if(!member.getQrCodes().isEmpty()){
             throw new MemberHasQrCodesException("Нельзя удалить участника - у него есть Qr - код");
         }
         memberRepository.delete(member);
