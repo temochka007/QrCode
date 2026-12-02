@@ -45,7 +45,7 @@ public class QrCodeController {
     //}
 
     @PutMapping("/{qr}")
-    public QrCodeInfoDto qrCodeUpdateForMember (@PathVariable UUID uuid, @RequestBody QrCodeUpdateDto qrCodeUpdateDto){
-        return qrCodeService.updateQrCode(uuid, qrCodeUpdateDto);
+    public QrCodeInfoDto qrCodeUpdateForMember (@PathVariable Long id, @RequestBody QrCodeUpdateDto qrCodeUpdateDto){
+        return qrCodeService.updateQrCode(id, qrCodeUpdateDto);
     }
 }

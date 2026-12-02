@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface QrCodeRepository extends JpaRepository<QrCode, Long> {
+
     @EntityGraph(attributePaths = "member")
     Optional<QrCode> findByUuid(UUID uuid);
 

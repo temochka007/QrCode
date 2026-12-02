@@ -44,11 +44,8 @@ public class QrCodeService {
      }
 
      public QrCodeResponseDto createQrCode(Long memberId){
-         Member member = memberRepository.findById(memberId)
+         Member member = memberRepository.findWithQrCodesById(memberId)
                  .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
-         if(qrCodeRepository.existsByMember_IdAndActive(memberId, true)){
-             throw new MemberAlreadyHasActiveQrCodeException("У участника уже есть активный Qr-код");
-         }
          QrCode newQrCode = new QrCode(member);
          QrCode savedQrCode = qrCodeRepository.save(newQrCode);
          QrCodeResponseDto responseDto = new QrCodeResponseDto(
@@ -101,17 +98,8 @@ public class QrCodeService {
         return qrCodeInfoDto;
       }
 
-      //public void deleteQrCodeByUuid (UUID uuid){
-        //QrCode qrCode = qrCodeRepository.findByUuid(uuid)
-                //.orElseThrow(() -> new QrCodeNotFoundException("Qr - код не найден"));
-        //if(qrCode.isActive()){
-           // throw new QrCodeActiveDeletionException("Нельзя удалить активный Qr - код");
-        //}
-        //qrCodeRepository.delete(qrCode);
-      //}
-
-      public QrCodeInfoDto updateQrCode (UUID uuid, QrCodeUpdateDto qrCodeUpdateDto){
-        QrCode qrCode = qrCodeRepository.findByUuid(uuid)
+      public QrCodeInfoDto updateQrCode (Long id, QrCodeUpdateDto qrCodeUpdateDto){
+        QrCode qrCode = qrCodeRepository.findById(id)
                 .orElseThrow(() -> new QrCodeNotFoundException("Qr - код не найден"));
         if(!qrCode.isActive()){
             throw new QrCodeAlreadyUsedException("Неактивный Qr - код нельзя обновить");

@@ -78,7 +78,7 @@ public class MemberService {
 
     @Transactional
     public void deleteMember(Long id){
-        Member member = memberRepository.findById(id)
+        Member member = memberRepository.findWithQrCodesById(id)
                 .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
         if(!member.getQrCodes().isEmpty()){
             throw new MemberHasQrCodesException("Нельзя удалить участника - у него есть Qr - код");
