@@ -46,6 +46,11 @@ public class QrCodeService {
      public QrCodeResponseDto createQrCode(Long memberId){
          Member member = memberRepository.findWithQrCodesById(memberId)
                  .orElseThrow(() -> new MemberNotFoundException("Участник не найден"));
+         boolean hasActiveQrCode = member.getQrCodes().stream()
+                 .anyMatch(QrCode::isActive);
+         if (hasActiveQrCode){
+             throw new MemberAlreadyHasActiveQrCodeException("У участника уже есть активный Qr - код");
+         }
          QrCode newQrCode = new QrCode(member);
          QrCode savedQrCode = qrCodeRepository.save(newQrCode);
          QrCodeResponseDto responseDto = new QrCodeResponseDto(
